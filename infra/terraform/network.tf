@@ -76,6 +76,43 @@ resource "aws_vpc_endpoint" "kinesis" {
   private_dns_enabled = true
 }
 
+resource "aws_networkfirewall_rule_group" "firmographics_egress" {
+  name     = "firmographics-egress"
+  capacity = 100
+  type     = "STATEFUL"
+
+  rule_group {
+    rules_source {
+      rules_string = <<-EOT
+        pass tls $HOME_NET any -> $EXTERNAL_NET 443 (tls.sni; content:"api.firmographics.example.com"; endswith; sid:100001; rev:1;)
+      EOT
+    }
+
+    stateful_rule_options {
+      rule_order = "STRICT_ORDER"
+    }
+  }
+}
+
+resource "aws_networkfirewall_firewall_policy" "firmographics_egress" {
+  name = "firmographics-egress"
+
+  firewall_policy {
+    stateless_default_actions          = ["aws:forward_to_stateful_engine"]
+    stateless_fragment_default_actions = ["aws:forward_to_stateful_engine"]
+    stateful_default_actions           = ["aws:drop_strict"]
+
+    stateful_engine_options {
+      rule_order = "STRICT_ORDER"
+    }
+
+    stateful_rule_group_reference {
+      resource_arn = aws_networkfirewall_rule_group.firmographics_egress.arn
+      priority     = 100
+    }
+  }
+}
+
 resource "aws_security_group" "privatelink" {
   name   = "databricks-privatelink"
   vpc_id = aws_vpc.data_plane.id

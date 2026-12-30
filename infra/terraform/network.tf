@@ -76,6 +76,24 @@ resource "aws_vpc_endpoint" "kinesis" {
   private_dns_enabled = true
 }
 
+# EG-5: Firmographic Enrichment API via NAT, firewall allow-list on TLS SNI, 100 req/s. Owner: data-platform
+# Private subnets route 0.0.0.0/0 through the Network Firewall endpoint, then the NAT gateway.
+resource "aws_networkfirewall_rule_group" "egress_allowlist" {
+  name     = "egress-allowlist"
+  type     = "STATEFUL"
+  capacity = 50
+
+  rule_group {
+    rules_source {
+      rules_source_list {
+        generated_rules_type = "ALLOWLIST"
+        target_types         = ["TLS_SNI"]
+        targets              = ["api.firmographics.example.com"]
+      }
+    }
+  }
+}
+
 resource "aws_security_group" "privatelink" {
   name   = "databricks-privatelink"
   vpc_id = aws_vpc.data_plane.id

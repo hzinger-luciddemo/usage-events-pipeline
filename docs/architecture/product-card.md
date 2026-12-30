@@ -16,8 +16,10 @@
 
 ## Dependencies
 - Partner Applications (event producers)
-- AWS: ECS, Kinesis, Firehose, S3, KMS, VPC PrivateLink
+- AWS: ECS, Kinesis, Firehose, S3, KMS, Secrets Manager, VPC PrivateLink, Network Firewall
 - Databricks (control plane, compute, Unity Catalog), Okta (SSO), BI Tool
+- Firmographic Enrichment API (third party, added in PR #17)
 
 ## Compliance
 - SOC 2 in scope. SSO for all users, encryption at rest (KMS) and in transit, private workspace access, audit logs retained 1 year.
+- Third-party data sharing: hashed domains only (see ADR 0003).

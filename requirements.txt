@@ -3,3 +3,4 @@ pyspark==3.5.1
 boto3==1.35.0
 fastapi==0.115.0
 uvicorn==0.30.6
+requests==2.32.5

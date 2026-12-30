@@ -10,7 +10,14 @@ def run(spark: SparkSession) -> None:
         F.count("*").alias("events"),
         F.countDistinct("user_id").alias("active_users"),
     )
-    daily.write.mode("overwrite").saveAsTable(f"{CATALOG}.gold.daily_account_usage")
+    firmographics = spark.table(f"{CATALOG}.core.account_firmographics").select(
+        "account_id", "firmographic_data"
+    )
+    (
+        daily.join(firmographics, "account_id", "left")
+        .write.mode("overwrite")
+        .saveAsTable(f"{CATALOG}.gold.daily_account_usage")
+    )
 
 
 if __name__ == "__main__":

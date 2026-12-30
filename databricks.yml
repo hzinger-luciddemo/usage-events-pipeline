@@ -45,9 +45,15 @@ resources:
         - task_key: bronze_silver
           pipeline_task:
             pipeline_id: ${resources.pipelines.usage_events_dlt.id}
-        - task_key: build_gold
+        - task_key: enrich_accounts
           depends_on:
             - task_key: bronze_silver
+          spark_python_task:
+            python_file: src/jobs/enrich_accounts.py
+          job_cluster_key: main
+        - task_key: build_gold
+          depends_on:
+            - task_key: enrich_accounts
           spark_python_task:
             python_file: src/jobs/build_gold.py
           job_cluster_key: main

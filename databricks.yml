@@ -1,0 +1,62 @@
+bundle:
+  name: usage-events-pipeline
+
+variables:
+  catalog:
+    default: usage
+  job_instance_profile_arn:
+    description: Instance profile for job clusters (S3 via Unity Catalog, Kinesis not required)
+
+targets:
+  prod:
+    mode: production
+    workspace:
+      host: https://acme-prod.cloud.databricks.com
+    permissions:
+      - group_name: data-platform
+        level: CAN_MANAGE
+      - group_name: analysts
+        level: CAN_VIEW
+
+resources:
+  pipelines:
+    usage_events_dlt:
+      name: usage-events-bronze-silver
+      catalog: ${var.catalog}
+      target: core
+      continuous: false
+      channel: CURRENT
+      libraries:
+        - file:
+            path: src/pipelines/usage_events_dlt.py
+      clusters:
+        - label: default
+          num_workers: 4
+          aws_attributes:
+            instance_profile_arn: ${var.job_instance_profile_arn}
+
+  jobs:
+    usage_events_daily:
+      name: usage-events-daily
+      schedule:
+        quartz_cron_expression: "0 0 * * * ?"
+        timezone_id: UTC
+      tasks:
+        - task_key: bronze_silver
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.usage_events_dlt.id}
+        - task_key: build_gold
+          depends_on:
+            - task_key: bronze_silver
+          spark_python_task:
+            python_file: src/jobs/build_gold.py
+          job_cluster_key: main
+      job_clusters:
+        - job_cluster_key: main
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: i3.xlarge
+            num_workers: 4
+            data_security_mode: USER_ISOLATION
+            aws_attributes:
+              instance_profile_arn: ${var.job_instance_profile_arn}

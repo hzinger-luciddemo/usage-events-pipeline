@@ -1,0 +1,33 @@
+version: 1
+project: usage-events-pipeline
+github_repo: "acme/usage-events-pipeline"
+lucid_repository: "Demo / Data Pipelines"
+owner: "Hannah Zinger (hzinger@lucidsuitedemo.com)"
+# `triggers` are path hints that say which files usually affect an artifact.
+# The sync also classifies each change by meaning, so a Terraform or code change
+# can affect an artifact even when its own source doc was not edited.
+artifacts:
+  - artifact_type: system_context
+    title: "Usage Events Pipeline - System Context"
+    lucid_doc_id: "83c53cb1-2a3a-4187-aa12-f70debda6339"
+    template: "System Context"
+    owner: "hzinger@lucidsuitedemo.com"
+    sources: ["docs/architecture/system-context.md"]
+    triggers: ["databricks.yml", "src/**", "requirements.txt", "docs/adr/**", "infra/terraform/ingestion.tf"]
+    last_synced_sha: ""
+  - artifact_type: data_flow_trust_boundary
+    title: "Usage Events Pipeline - Data Flow and Trust Boundaries"
+    lucid_doc_id: "d019f238-8d62-412a-a2f0-ac29e886733f"
+    template: "Data Flow and Trust Boundary"
+    owner: "hzinger@lucidsuitedemo.com"
+    sources: ["docs/architecture/data-flow-trust-boundary.md"]
+    triggers: ["databricks.yml", "src/**", "infra/terraform/**", "docs/adr/**"]
+    last_synced_sha: ""
+  - artifact_type: ingress_egress
+    title: "Usage Events Pipeline - Ingress and Egress"
+    lucid_doc_id: "d6c3e276-494d-4421-9301-067c3fb51027"
+    template: "Ingress/Egress"
+    owner: "hzinger@lucidsuitedemo.com"
+    sources: ["docs/architecture/ingress-egress.md"]
+    triggers: ["infra/terraform/network.tf", "infra/terraform/ingestion.tf", "infra/terraform/databricks_workspace.tf", "docs/architecture/ingress-egress.md"]
+    last_synced_sha: ""

@@ -1,0 +1,17 @@
+name: lucid-sync-brief
+on:
+  pull_request:
+    types: [closed]
+jobs:
+  brief:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: List changed files for the architecture sync
+        run: |
+          echo "Changed files in PR #${{ github.event.pull_request.number }}:"
+          git diff --name-only HEAD~1 HEAD | tee changed.txt
+          # The agent (PREPARE mode) reads changed.txt and lucid-map.yml,
+          # decides which Lucid artifacts are affected, and writes a change plan.

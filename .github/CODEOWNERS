@@ -1,0 +1,5 @@
+/docs/architecture/   @acme/data-platform-heads
+/lucid-map.yml        @acme/data-platform-heads
+/infra/               @acme/data-platform @acme/security
+/databricks.yml       @acme/data-platform
+/src/                 @acme/data-platform
